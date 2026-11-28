@@ -121,4 +121,25 @@ public class MovieNightTests
 
         Assert.That(movieNightsFromDb, Is.EquivalentTo(movieNightsInContext));
     }
+
+    [Test]
+    public async Task DeleteByIdAsyncDeletesExpectedMovieNight()
+    {
+        var movieNight = await _context.MovieNights.FirstAsync();
+        await _service.DeleteByIdAsync(movieNight.MovieNightId);
+
+        Assert.False(await _service.ExistsByIdAsync(movieNight.MovieNightId));
+    }
+
+    [Test]
+    public async Task DeleteByIdAsyncThrowsOnNonExistentId()
+    {
+        var nonExistentId = Guid.NewGuid();
+
+        var exception = await Assert.ThrowsAsync<EntityDoesNotExistException>(
+            async () => await _service.DeleteByIdAsync(nonExistentId)
+        );
+
+        Assert.AreEqual($"No MovieNight with MovieNightId \"{nonExistentId}\" exists.", exception.Message);
+    }
 }

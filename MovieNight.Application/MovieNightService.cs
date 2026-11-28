@@ -31,9 +31,14 @@ public class MovieNightService(MovieNightDbContext context) : IMovieNightService
             .AnyAsync(mn => mn.MovieNightId == id, cancellationToken);
     }
 
-    public Task DeleteByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task DeleteByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        var movieNight = await GetByIdAsync(id, cancellationToken);
+        _context.MovieNights.Remove(movieNight);
+        if (!(await _context.SaveChangesAsync(cancellationToken) > 0))
+        {
+            throw new ModifyFailedException("delete", "MovieNight");
+        }
     }
 
     public async Task<List<Domain.Models.MovieNight>> GetAllAsync(CancellationToken cancellationToken = default)
