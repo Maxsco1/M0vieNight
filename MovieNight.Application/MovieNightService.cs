@@ -8,9 +8,21 @@ namespace MovieNight.Application;
 public class MovieNightService(MovieNightDbContext context) : IMovieNightService
 {
     private readonly MovieNightDbContext _context = context;
-    public Task<Domain.Models.MovieNight> CreateAsync(Domain.Models.MovieNight movieNight, CancellationToken cancellationToken = default)
+    public async Task<Domain.Models.MovieNight> CreateAsync(Domain.Models.MovieNight movieNight, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        if (await ExistsByIdAsync(movieNight.MovieNightId, cancellationToken))
+        {
+            throw new EntityAlreadyExistsException("MovieNight", "id", movieNight.MovieNightId);
+        }
+
+        _context.MovieNights.Add(movieNight);
+
+        if (!(await _context.SaveChangesAsync(cancellationToken) > 0))
+        {
+            throw new ModifyFailedException("create", "MovieNight");
+        }
+
+        return movieNight;
     }
 
     public async Task<bool> ExistsByIdAsync(Guid id, CancellationToken cancellationToken = default)

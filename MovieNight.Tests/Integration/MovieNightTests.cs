@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using MovieNight.Application;
+using MovieNight.Domain.Exceptions;
 using MovieNight.Domain.Models;
 using MovieNight.Infrastructure;
 using NUnit.Framework;
@@ -44,5 +45,30 @@ public class MovieNightTests
     public async Task ExistsByIdReturnsFalseOnNonExistentMovieNight()
     {
         Assert.False(await _service.ExistsByIdAsync(Guid.NewGuid()));
+    }
+
+    [Test]
+    public async Task CreateAsyncCreatesNewMovieNight()
+    {
+        var user = await _context.Users.FirstAsync();
+        var movie = await _context.Movies.FirstAsync();
+        var newMovieNight = new Domain.Models.MovieNight(Guid.NewGuid(), movie, "New Night", "New description", user, [], DateTime.Parse("2024-06-02T20:00:00Z"));
+
+        var createdMovieNight = await _service.CreateAsync(newMovieNight);
+
+        Assert.AreEqual(newMovieNight, createdMovieNight);
+    }
+
+    [Test]
+    public async Task CreateAsyncThrowsOnExistingMovieNightId()
+    {
+        var existingMovieNight = await _context.MovieNights.FirstAsync();
+        var newMovieNight = new Domain.Models.MovieNight(existingMovieNight.MovieNightId, existingMovieNight.MovieShown, "Another Night", "Another description", existingMovieNight.Host, [], DateTime.Parse("2024-06-02T20:00:00Z"));
+
+        var exception = await Assert.ThrowsAsync<EntityAlreadyExistsException>(
+            async () => await _service.CreateAsync(newMovieNight)
+        );
+
+        Assert.AreEqual($"A(n) MovieNight with id \"{existingMovieNight.MovieNightId}\" already exists.", exception.Message);
     }
 }
