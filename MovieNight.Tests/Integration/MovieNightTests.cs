@@ -71,4 +71,24 @@ public class MovieNightTests
 
         Assert.AreEqual($"A(n) MovieNight with id \"{existingMovieNight.MovieNightId}\" already exists.", exception.Message);
     }
+
+    [Test]
+    public async Task GetByIdAsyncReturnsExpectedMovieNightOnExistingId()
+    {
+        var existingMovieNight = await _context.MovieNights.FirstAsync();
+        var movieNightFromDb = await _service.GetByIdAsync(existingMovieNight.MovieNightId);
+        Assert.AreEqual(existingMovieNight, movieNightFromDb);
+    }
+
+    [Test]
+    public async Task GetByIdAsyncThrowsOnNonExistentId()
+    {
+        var nonExistentId = Guid.NewGuid();
+
+        var exception = await Assert.ThrowsAsync<EntityDoesNotExistException>(
+            async () => await _service.GetByIdAsync(nonExistentId)
+        );
+
+        Assert.AreEqual($"No MovieNight with MovieNightId \"{nonExistentId}\" exists.", exception.Message);
+    }
 }

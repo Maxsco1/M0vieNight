@@ -46,9 +46,14 @@ public class MovieNightService(MovieNightDbContext context) : IMovieNightService
         throw new NotImplementedException();
     }
 
-    public Task<Domain.Models.MovieNight> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<Domain.Models.MovieNight> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        return await _context.MovieNights
+            .Include(mn => mn.MovieShown)
+            .Include(mn => mn.Host)
+            .Include(mn => mn.Participants)
+            .FirstOrDefaultAsync(mn => mn.MovieNightId == id, cancellationToken) ??
+            throw new EntityDoesNotExistException("MovieNight", "MovieNightId", id.ToString());
     }
 
     public Task UpdateAsync(Domain.Models.MovieNight newMovieNight, CancellationToken cancellationToken = default)
