@@ -10,13 +10,15 @@ public class UserTests
 {
     private MovieNightDbContext _context = null!;
     private UserService _service = null!;
+    private Guid harryId = Guid.NewGuid();
 
     [SetUp]
     public async Task Setup()
     {
         var factory = new MovieNightDbContextFactory();
         _context = factory.CreateContext();
-        var user = new User("harri40", "abcde", "Harry Jones", "hj@harrimail.com");
+        var user = new User(Guid.NewGuid(), "harri40", "abcde", "Harry Jones", "hj@harrimail.com");
+        harryId = user.Id;
         _context.Users.Add(user);
         _context.SaveChanges();
         _service = new(_context);
@@ -44,7 +46,7 @@ public class UserTests
     public async Task GetByUsernameReturnsExpectedUserOnExistingUsername()
     {
         var userFromDb = await _service.GetByUsernameAsync("harri40");
-        Assert.AreEqual(userFromDb, new User("harri40", "abcde", "Harry Jones", "hj@harrimail.com"));
+        Assert.AreEqual(userFromDb, new User(userFromDb.Id, "harri40", "abcde", "Harry Jones", "hj@harrimail.com"));
     }
 
     [Test]
@@ -58,9 +60,27 @@ public class UserTests
     }
 
     [Test]
+    public async Task GetByIdReturnsExpectedUserOnExistingId()
+    {
+        var userFromDb = await _service.GetByIdAsync(harryId);
+        Assert.AreEqual(userFromDb, new User(harryId, "harri40", "abcde", "Harry Jones", "hj@harrimail.com"));
+    }
+
+    [Test]
+    public async Task GetByIdThrowsOnNonExistentId()
+    {
+        var theId = Guid.NewGuid();
+        var exception = await Assert.ThrowsAsync<EntityDoesNotExistException>(
+            async () => await _service.GetByIdAsync(theId)
+        );
+
+        Assert.AreEqual($"No User with id \"{theId}\" exists.", exception.Message);
+    }
+
+    [Test]
     public async Task GetAllReturnsAllUsers()
     {
-        List<User> expectedList = [new User("harri40", "abcde", "Harry Jones", "hj@harrimail.com")];
+        List<User> expectedList = [new User(harryId, "harri40", "abcde", "Harry Jones", "hj@harrimail.com")];
         Assert.AreEqual(expectedList, await _service.GetAllAsync());
     }
 
@@ -78,14 +98,14 @@ public class UserTests
     {
         // Counter intuitive why this test doesn't break when adding password hashing.
         // It is because EF Core modifies the expectedUser reference.
-        var expectedUser = new User("harri41", "abcde", "Harry Jones", "hj@harrimail.com");
+        var expectedUser = new User(Guid.NewGuid(), "harri41", "abcde", "Harry Jones", "hj@harrimail.com");
         Assert.AreEqual(expectedUser, await _service.CreateAsync(expectedUser));
     }
 
     [Test]
     public async Task CreateUserThrowsOnExistingUsername()
     {
-        var existingUser = new User("harri40", "abcde", "Harry Jones", "hj@harrimail.com");
+        var existingUser = new User(harryId, "harri40", "abcde", "Harry Jones", "hj@harrimail.com");
         var exception = await Assert.ThrowsAsync<EntityAlreadyExistsException>(
             async () => await _service.CreateAsync(existingUser)
         );
@@ -96,7 +116,7 @@ public class UserTests
     [Test]
     public async Task UpdateUserUpdatesFieldsIfGivenUserWithExistingUsername()
     {
-        var newHarry = new User("harri40", "abcd", "Harri Jones", "hj@harriimail.com");
+        var newHarry = new User(harryId, "harri40", "abcd", "Harri Jones", "hj@harriimail.com");
         var oldHarry = await _service.GetByUsernameAsync("harri40");
         await _service.UpdateAsync(newHarry);
         Assert.AreEqual(oldHarry, newHarry);
@@ -105,7 +125,7 @@ public class UserTests
     [Test]
     public async Task UpdateUserThrowsOnNonExistentUsername()
     {
-        var fakeHarry = new User("harri41", "abcd", "Harri Jones", "hj@harriimail.com");
+        var fakeHarry = new User(Guid.NewGuid(), "harri41", "abcd", "Harri Jones", "hj@harriimail.com");
 
         var exception = await Assert.ThrowsAsync<EntityDoesNotExistException>(
             async () => await _service.UpdateAsync(fakeHarry)
@@ -117,7 +137,7 @@ public class UserTests
     [Test]
     public async Task DeleteByUsernameDeletesOnExistingUsername()
     {
-        var existingUser = new User("harri40", "abcde", "Harry Jones", "hj@harrimail.com");
+        var existingUser = new User(harryId, "harri40", "abcde", "Harry Jones", "hj@harrimail.com");
         Assert.True(await _service.ExistsByUsernameAsync(existingUser.Username));
         await _service.DeleteByUsernameAsync(existingUser.Username);
         Assert.False(await _service.ExistsByUsernameAsync(existingUser.Username));
