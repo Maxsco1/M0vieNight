@@ -2,15 +2,18 @@ namespace MovieNight.Domain.Models;
 
 public class User
 {
+    public Guid Id { get; set; } = Guid.NewGuid();
     public string Username { get; set; } = null!;
     public string Password { get; set; } = null!;
     public string Name { get; set; } = null!;
     public string Email { get; set; } = null!;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public User() { }
 
-    public User(string username, string password, string name, string email)
+    public User(Guid id, string username, string password, string name, string email)
     {
+        Id = id;
         Username = username;
         Password = password;
         Name = name;
@@ -26,12 +29,12 @@ public class User
         else
         {
             User maybeUser = (User)obj;
-            return Username == maybeUser.Username;
+            return Id == maybeUser.Id;
         }
     }
 
     public override int GetHashCode()
     {
-        return HashCode.Combine(Username);
+        return HashCode.Combine(Id);
     }
 }
