@@ -88,18 +88,18 @@ public class MovieTests
     {
         HashSet<Actor> newActors = [
             new Actor(0, "yomomma", []),
-            new Actor(2, "Leo", [])
+            new Actor(3, "Leo", [])
         ];
 
         // Above ID is trickery to avoid the set removing the latter actor 
         // since my Equals method only uses ID.
 
-        Assert.True(_context.Actors.Count() == 0);
+        Assert.True(_context.Actors.Count() == 1);
 
         var newMovie = new Movie(0, "example3", "desc3", [], "Comedy", newActors, DateOnly.FromDayNumber(729630), "example3.png");
         Assert.AreEqual(newMovie, await _service.CreateAsync(newMovie));
 
-        Assert.True(_context.Actors.Count() == 2);
+        Assert.True(_context.Actors.Count() == 3);
     }
 
     [Test]
