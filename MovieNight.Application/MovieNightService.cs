@@ -1,4 +1,6 @@
 
+using Microsoft.EntityFrameworkCore;
+using MovieNight.Domain.Exceptions;
 using MovieNight.Infrastructure;
 
 namespace MovieNight.Application;
@@ -9,6 +11,12 @@ public class MovieNightService(MovieNightDbContext context) : IMovieNightService
     public Task<Domain.Models.MovieNight> CreateAsync(Domain.Models.MovieNight movieNight, CancellationToken cancellationToken = default)
     {
         throw new NotImplementedException();
+    }
+
+    public async Task<bool> ExistsByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await _context.MovieNights
+            .AnyAsync(mn => mn.MovieNightId == id, cancellationToken);
     }
 
     public Task DeleteByIdAsync(Guid id, CancellationToken cancellationToken = default)
