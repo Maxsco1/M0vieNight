@@ -70,8 +70,31 @@ public class MovieNightService(MovieNightDbContext context) : IMovieNightService
             throw new EntityDoesNotExistException("MovieNight", "MovieNightId", id.ToString());
     }
 
-    public Task UpdateAsync(Domain.Models.MovieNight newMovieNight, CancellationToken cancellationToken = default)
+    public async Task UpdateAsync(Domain.Models.MovieNight newMovieNight, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        var movieNightToUpdate = await GetByIdAsync(newMovieNight.MovieNightId, cancellationToken);
+        await HandleUpdateMovie(movieNightToUpdate, cancellationToken);
+        movieNightToUpdate.Title = newMovieNight.Title;
+        movieNightToUpdate.Description = newMovieNight.Description;
+        movieNightToUpdate.HeldOn = newMovieNight.HeldOn;
+
+        if (!(await _context.SaveChangesAsync(cancellationToken) > 0))
+        {
+            throw new ModifyFailedException("update", "MovieNight");
+        }
+    }
+
+    private async Task HandleUpdateMovie(Domain.Models.MovieNight movieNightToUpdate, CancellationToken cancellationToken)
+    {
+        var movie = await _context.Movies.FindAsync([movieNightToUpdate.MovieShown.MovieId], cancellationToken: cancellationToken);
+
+        if (movie is null)
+        {
+            await _context.Movies.AddAsync(movieNightToUpdate.MovieShown, cancellationToken);
+        }
+        else
+        {
+            movieNightToUpdate.MovieShown = movie;
+        }
     }
 }

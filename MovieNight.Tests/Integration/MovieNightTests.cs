@@ -142,4 +142,30 @@ public class MovieNightTests
 
         Assert.AreEqual($"No MovieNight with MovieNightId \"{nonExistentId}\" exists.", exception.Message);
     }
+
+    [Test]
+    public async Task UpdateAsyncUpdatesExpectedMovieNight()
+    {
+        var newMovie = new Movie(0, "Updated Movie", "A movie about updates", [], "Horror", [], DateOnly.FromDateTime(DateTime.Parse("2024-06-03T20:00:00Z")), "update.png");
+        var movieNight = await _context.MovieNights.FirstAsync();
+        var newMovieNight = new Domain.Models.MovieNight(movieNight.MovieNightId, newMovie, "Updated Title", "Updated Description", _context.Users.First(), [], DateTime.Parse("2024-06-03T20:00:00Z"));
+
+        await _service.UpdateAsync(newMovieNight);
+
+        Assert.AreEqual(newMovieNight, await _service.GetByIdAsync(newMovieNight.MovieNightId));
+    }
+
+    [Test]
+    public async Task UpdateAsyncThrowsOnNonExistentId()
+    {
+        var nonExistentId = Guid.NewGuid();
+        var newMovie = new Movie(0, "Updated Movie", "A movie about updates", [], "Horror", [], DateOnly.FromDateTime(DateTime.Parse("2024-06-03T20:00:00Z")), "update.png");
+        var newMovieNight = new Domain.Models.MovieNight(nonExistentId, newMovie, "Updated Title", "Updated Description", _context.Users.First(), [], DateTime.Parse("2024-06-03T20:00:00Z"));
+
+        var exception = await Assert.ThrowsAsync<EntityDoesNotExistException>(
+            async () => await _service.UpdateAsync(newMovieNight)
+        );
+
+        Assert.AreEqual($"No MovieNight with MovieNightId \"{nonExistentId}\" exists.", exception.Message);
+    }
 }
