@@ -50,6 +50,12 @@ public class UserService(MovieNightDbContext context) : IUserService
             throw new EntityDoesNotExistException("User", "username", username);
     }
 
+    public async Task<User> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await _context.Users.FirstOrDefaultAsync(u => u.Id == id, cancellationToken) ??
+            throw new EntityDoesNotExistException("User", "id", id.ToString());
+    }
+
     public async Task<List<User>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         return await _context.Users.ToListAsync(cancellationToken);
