@@ -111,4 +111,14 @@ public class MovieNightTests
 
         Assert.IsEmpty(movieNightsFromDb);
     }
+
+    [Test]
+    public async Task GetAllByUserIdAsyncReturnsAllMovieNightsForUser()
+    {
+        var user = await _context.Users.FirstAsync();
+        var movieNightsFromDb = await _service.GetAllByUserIdAsync(user.Id);
+        var movieNightsInContext = await _context.MovieNights.Where(mn => mn.Host.Id == user.Id).ToListAsync();
+
+        Assert.That(movieNightsFromDb, Is.EquivalentTo(movieNightsInContext));
+    }
 }
