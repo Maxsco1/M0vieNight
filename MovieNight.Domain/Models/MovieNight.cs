@@ -2,7 +2,7 @@ namespace MovieNight.Domain.Models;
 
 public class MovieNight
 {
-    public long MovieNightId { get; set; }
+    public Guid MovieNightId { get; set; }
     public Movie MovieShown { get; set; } = null!;
     public string Title { get; set; } = null!;
     public string Description { get; set; } = null!;
@@ -10,7 +10,7 @@ public class MovieNight
     public HashSet<User> Participants { get; set; } = null!;
     public DateTime HeldOn { get; set; }
 
-    public MovieNight(long movieNightId, Movie movieShown, string title, string? description, User host, HashSet<User>? participants, DateTime heldOn)
+    public MovieNight(Guid movieNightId, Movie movieShown, string title, string? description, User host, HashSet<User>? participants, DateTime heldOn)
     {
         MovieNightId = movieNightId;
         MovieShown = movieShown;
