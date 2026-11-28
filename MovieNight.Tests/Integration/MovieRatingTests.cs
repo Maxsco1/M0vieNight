@@ -19,8 +19,8 @@ public class MovieRatingTests
         _context = factory.CreateContext();
         var movie = new Movie(0, "example1", "desc1", [], "Horror", [], DateOnly.FromDayNumber(729635), "example.png");
         var movie2 = new Movie(0, "example2", "desc2", [], "Thriller", [], DateOnly.FromDayNumber(729635), "example2.png");
-        var user = new User("fakeuser", "123", "Fake User", "fakeuser@fakemail.com");
-        var user2 = new User("fakeuser2", "321", "Fake Ooser", "fakeuser2@fakemail.com");
+        var user = new User(Guid.NewGuid(), "fakeuser", "123", "Fake User", "fakeuser@fakemail.com");
+        var user2 = new User(Guid.NewGuid(), "fakeuser2", "321", "Fake Ooser", "fakeuser2@fakemail.com");
         var rating = new MovieRating(user, movie, 2);
         var rating2 = new MovieRating(user, movie2, 3);
         var rating3 = new MovieRating(user2, movie, 5);
