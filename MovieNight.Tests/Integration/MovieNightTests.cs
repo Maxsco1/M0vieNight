@@ -91,4 +91,24 @@ public class MovieNightTests
 
         Assert.AreEqual($"No MovieNight with MovieNightId \"{nonExistentId}\" exists.", exception.Message);
     }
+
+    [Test]
+    public async Task GetAllAsyncReturnsAllMovieNights()
+    {
+        var movieNightsFromDb = await _service.GetAllAsync();
+        var movieNightsInContext = await _context.MovieNights.ToListAsync();
+
+        Assert.That(movieNightsFromDb, Is.EquivalentTo(movieNightsInContext));
+    }
+
+    [Test]
+    public async Task GetAllAsyncReturnsEmptyListIfNoMovieNights()
+    {
+        _context.MovieNights.RemoveRange(_context.MovieNights);
+        await _context.SaveChangesAsync();
+
+        var movieNightsFromDb = await _service.GetAllAsync();
+
+        Assert.IsEmpty(movieNightsFromDb);
+    }
 }

@@ -36,9 +36,13 @@ public class MovieNightService(MovieNightDbContext context) : IMovieNightService
         throw new NotImplementedException();
     }
 
-    public Task<List<Domain.Models.MovieNight>> GetAllAsync(CancellationToken cancellationToken = default)
+    public async Task<List<Domain.Models.MovieNight>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        return await _context.MovieNights
+            .Include(mn => mn.MovieShown)
+            .Include(mn => mn.Host)
+            .Include(mn => mn.Participants)
+            .ToListAsync(cancellationToken);
     }
 
     public Task<List<Domain.Models.MovieNight>> GetAllByUserIdAsync(Guid userId, CancellationToken cancellationToken = default)
